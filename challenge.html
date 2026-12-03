@@ -1,0 +1,101 @@
+/**
+ * Goodwell chellenj — Google Sheets ichidagi dashboard.
+ * Apps Script'da 2 ta fayl bo'ladi: Code.gs (shu kod) va index.html (sahifa).
+ * 1) Jadval: Расширения → Apps Script → Code.gs ga shu kodni qo'ying.
+ *    "+" → HTML → nomi: index → index.html dagi kodni qo'ying → Saqlash.
+ * 2) "setup" ni tanlab ▶ Выполнить (bir marta), ruxsat bering.
+ * 3) config varag'ida PIN ni almashtiring.
+ * 4) Развернуть → Новое развертывание → Веб-приложение:
+ *    Запуск от имени = Я, Доступ = Все → Развернуть.
+ * 5) Jadvalni yangilang (F5): menyuda "Goodwell" → "Dashboardni ochish".
+ */
+const SH = { dealers: ['id','name','city','ig','createdAt'],
+             videos:  ['id','dealerId','url','views','ok','paid','createdAt'],
+             config:  ['key','value'] };
+
+function setup() {
+  const ss = SpreadsheetApp.getActive();
+  for (const [name, head] of Object.entries(SH)) {
+    let s = ss.getSheetByName(name) || ss.insertSheet(name);
+    if (s.getLastRow() === 0) s.appendRow(head);
+  }
+  const c = ss.getSheetByName('config');
+  if (c.getLastRow() < 2) { c.appendRow(['rate', 5]); c.appendRow(['min', 10000]); c.appendRow(['pin', '1234']); }
+  seed_();
+}
+
+/* Claude dashboarddagi mavjud ma'lumotlar (03.12.2026) */
+function seed_() {
+  const ss = SpreadsheetApp.getActive(), d = ss.getSheetByName('dealers'), v = ss.getSheetByName('videos');
+  if (d.getLastRow() > 1) return;
+  [['cb88jjijyu5vpk5v8r8s',"Bek to'pi",'Toshkent','@instagram',1795266022295],
+   ['j0b4yo2kcjqiw7ftf6pw','Komfort tech S11','Toshkent','@comfort_techS11',1795267884008],
+   ['h0oc3ajq1tsdfy36pto2','Alisher aka','Andijon','Alisher tech',1796294374903],
+   ['20y01j5qv0wvt4vfau6x','B bozor','Surxandaryo','surxontech',1796294457351]].forEach(r => d.appendRow(r));
+  [['y9l6c71labyz1vtt623c','cb88jjijyu5vpk5v8r8s','',5123909,true,0,1795266640043],
+   ['8kozcw10myoj8u4c7gpy','j0b4yo2kcjqiw7ftf6pw','',121301,true,0,1795268199062],
+   ['s41eeo4thhjot6v4b215','h0oc3ajq1tsdfy36pto2','',3231209,true,0,1796294379931],
+   ['8jojfc96pd8cvj0ns8c7','20y01j5qv0wvt4vfau6x','',15212,true,0,1796294461780]].forEach(r => v.appendRow(r));
+}
+
+function rows_(name) {
+  const s = SpreadsheetApp.getActive().getSheetByName(name), vals = s.getDataRange().getValues(), head = vals.shift();
+  return vals.filter(r => r[0] !== '').map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+}
+function cfg_() { const o = {}; rows_('config').forEach(r => o[r.key] = r.value); return o; }
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Goodwell').addItem('Dashboardni ochish', 'openDashboard').addToUi();
+}
+
+function openDashboard() {
+  const url = ScriptApp.getService().getUrl();
+  if (!url) { SpreadsheetApp.getUi().alert("Avval: Развернуть → Новое развертывание → Веб-приложение."); return; }
+  const html = HtmlService.createHtmlOutput(
+    '<p style="font-family:sans-serif">Dashboard yangi oynada ochilmoqda…</p>' +
+    '<p style="font-family:sans-serif"><a href="' + url + '" target="_blank">Ochilmasa, shu yerni bosing</a></p>' +
+    '<script>window.open(' + JSON.stringify(url) + ', "_blank");</script>').setWidth(360).setHeight(120);
+  SpreadsheetApp.getUi().showModalDialog(html, 'Goodwell chellenj');
+}
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('index')
+    .setTitle('Goodwell chellenj — dillerlar hisobi')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function getData() {
+  const c = cfg_();
+  return { ok: true, rules: { rate: Number(c.rate)  0, min: Number(c.min)  0 },
+           dealers: rows_('dealers'), videos: rows_('videos') };
+}
+function act(json) {
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const b = JSON.parse(json || '{}'), c = cfg_();
+    if (String(b.pin) !== String(c.pin)) return { ok: false, error: 'pin' };
+    const ss = SpreadsheetApp.getActive(), id = () => Utilities.getUuid().slice(0, 20);
+    const find = (name, key) => { const s = ss.getSheetByName(name), ids = s.getRange(1, 1, s.getLastRow(), 1).getValues().flat();
+                                  const i = ids.indexOf(key); return i < 1 ? null : { s, row: i + 1 }; };
+    const upd = (name, key, patch) => { const f = find(name, key); if (!f) return;
+                                        SH[name].forEach((h, i) => { if (h in patch && h !== 'id') f.s.getRange(f.row, i + 1).setValue(patch[h]); }); };
+    const del = (name, key) => { const f = find(name, key); if (f) f.s.deleteRow(f.row); };
+    const clean = s => String(s == null ? '' : s).replace(/^[=+\-@]/, "'$&").slice(0, 300);
+    switch (b.action) {
+      case 'check': break;
+      case 'addDealer': ss.getSheetByName('dealers').appendRow([id(), clean(b.name), clean(b.city), clean(b.ig), Date.now()]); break;
+      case 'delDealer': rows_('videos').filter(v => v.dealerId === b.id).forEach(v => del('videos', v.id)); del('dealers', b.id); break;
+      case 'addVideo': ss.getSheetByName('videos').appendRow([id(), b.dealerId, '', 0, false, 0, Date.now()]); break;
+      case 'updVideo': {
+        const p = {}; if ('url' in b.patch) p.url = clean(b.patch.url);
+        if ('views' in b.patch) p.views = Math.max(0, Number(b.patch.views) || 0);
+        if ('paid' in b.patch) p.paid = Math.max(0, Number(b.patch.paid) || 0);
+        if ('ok' in b.patch) p.ok = !!b.patch.ok;
+        upd('videos', b.id, p); break; }
+      case 'delVideo': del('videos', b.id); break;
+      case 'setMin': { const f = find('config', 'min'); if (f) f.s.getRange(f.row, 2).setValue(Math.max(0, Number(b.min) || 0)); break; }
+      default: return { ok: false, error: 'action' };
+    }
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
