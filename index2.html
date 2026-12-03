@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goodwell chellenj — dillerlar hisobi</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141213);--ink:light-dark(#231F20,#f3efee);--mute:light-dark(#6b6566,#a9a1a2);--line:light-dark(#e6e1e0,#2f2a2b);--red:#D22027;--card:light-dark(#f6f4f3,#1d1a1b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 8px;font-weight:800}
+h2{font-size:24px;margin:0 0 10px;font-weight:800}.rh{font-size:20px;margin:28px 0 4px;font-weight:800}
+.lead{margin:0;color:var(--mute);max-width:70ch}
+.status{font-size:13px;color:var(--mute);margin:6px 0 14px}
+.bar-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
+input,button{font:inherit}
+.in{font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.in:focus-visible{outline:2px solid var(--red)}
+.primary{font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer}
+.ghost{font-weight:600;font-size:14px;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.ghost.danger{color:var(--red);border-color:var(--red)}
+.pill{font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--card)}
+.pill.on{background:var(--red);color:#fff}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rule{background:var(--card);border-radius:12px;padding:14px 16px}
+.rule b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.rule input,.rule span{display:block;width:100%;font-weight:700;font-size:20px;border:0;background:transparent;color:var(--ink);padding:4px 0}
+.form{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-bottom:14px}
+.sumrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0}
+.stat{border-top:3px solid var(--ink);padding-top:8px}.stat b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.stat span{font-size:clamp(18px,2.4vw,24px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat.warn{border-color:var(--red)}.stat.warn span{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--ink)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.r{text-align:right;white-space:nowrap}
+td input[type=text]{width:100%;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:40px}
+td input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+.rew{font-weight:800}.zero{color:var(--mute);font-weight:600}
+.pos{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;font-weight:800;background:var(--line)}
+tr.top .pos{background:var(--red);color:#fff}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--red)}
+details.dl{border:1.5px solid var(--line);border-radius:12px;margin-bottom:10px}
+details.dl[open]{border-color:var(--ink)}
+details.dl summary{list-style:none;cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr));gap:10px;align-items:center}
+details.dl summary::-webkit-details-marker{display:none}
+.dn b{display:block;font-weight:800}.dn span{font-size:13px;color:var(--mute)}
+.dv b{display:block;font-size:12px;color:var(--mute);font-weight:600}.dv span{font-weight:800;white-space:nowrap}
+.dv.due span{color:var(--red)}.rk{font-size:12px;font-weight:800;color:var(--red);margin-right:6px}
+.inner{padding:0 14px 14px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.del{background:none;border:0;color:var(--mute);font-size:20px;min-width:40px;min-height:40px;cursor:pointer}
+.empty{padding:20px;border:1.5px dashed var(--line);border-radius:12px;color:var(--mute);text-align:center}
+td a{color:var(--red);font-weight:600}
+.view .edit{display:none!important}body:not(.view) #minv{display:none}
+@media(max-width:760px){.form{grid-template-columns:1fr 1fr}.form .primary{grid-column:1/-1}.sumrow{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:1fr}details.dl summary{grid-template-columns:1fr 1fr}.dn{grid-column:1/-1}.hide{display:none}table{font-size:13px}}
+</style>
+</head>
+<body class="view">
+<section class="band" style="padding-bottom:0">
+ <div class="wrap">
+  <h1>Dillerlar chellenji — hisob</h1>
+  <p class="lead">Har bir diller va uning videolari alohida kiritiladi. Video 10 000 ko'rishga yetsa va tekshirilsa, barcha ko'rishlar uchun mukofot hisoblanadi.</p>
+  <div class="bar-top">
+   <span class="pill" id="mode">Faqat ko'rish</span>
+   <form id="pinf" style="display:flex;gap:8px" autocomplete="off">
+    <input class="in" id="pin" type="password" inputmode="numeric" placeholder="PIN-kod" aria-label="PIN-kod" style="width:140px">
+    <button class="ghost" type="submit">Tahrirlash</button>
+   </form>
+   <button class="ghost edit" id="logout" type="button">Chiqish</button>
+  </div>
+  <p class="status" id="st">Yuklanmoqda…</p>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <div class="rules"><div class="rule"><b>Kamida ko'rishlar</b><input id="min" class="edit" type="text" inputmode="numeric"><span id="minv"></span></div></div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Dillerlar va videolar</h2>
+  <form class="form edit" id="dform" autocomplete="off">
+   <input class="in" id="dname" placeholder="Diller nomi" aria-label="Diller nomi" required>
+   <input class="in" id="dcity" placeholder="Shahar" aria-label="Shahar">
+   <input class="in" id="dig" placeholder="@instagram" aria-label="Instagram">
+   <button class="primary" type="submit">+ Diller qo'shish</button>
+  </form>
+  <div class="sumrow" id="dsum"></div>
+  <h3 class="rh">Reyting</h3>
+  <p class="status">Tekshirilgan ko'rishlar bo'yicha. Teng bo'lsa, umumiy ko'rishlar hal qiladi.</p>
+  <div id="rating"></div>
+  <h3 class="rh">Dillerlar ro'yxati</h3>
+  <input class="in" id="dsearch" type="search" placeholder="Diller yoki shahar bo'yicha qidirish" aria-label="Qidirish" style="margin-bottom:12px">
+  <div id="dlist"></div>
+ </div>
+</section>
+
+<script>
+/* ↓↓↓ Apps Script "Deploy" dan keyin chiqqan URL ni shu yerga qo'ying ↓↓↓ */
+const API_URL = "PASTE_APPS_SCRIPT_URL_HERE";
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(+n||0).toLocaleString('ru-RU').replace(/\s/g,' ');
+const parse=s=>{const n=Number(String(s).replace(/[^\d]/g,''));return isFinite(n)?n:0};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
+const truthy=v=>v===true||v==='TRUE'||v==='true';
+let S={rate:0,min:10000},dealers=[],videos=[],PIN=sessionStorage.getItem('gw-pin')||'',armed=null,busy=0;
+const pay=v=>v>=S.min?v*S.rate:0;
+
+function setMode(){document.body.classList.toggle('view',!PIN);$('mode').textContent=PIN?'Tahrirlash rejimi':"Faqat ko'rish";$('mode').classList.toggle('on',!!PIN);$('pinf').style.display=PIN?'none':'flex'}
+async function load(){
+ try{const r=await fetch(API_URL,{cache:'no-store'});const j=await r.json();if(!j.ok)throw 0;
+  S=j.rules;dealers=j.dealers.map(d=>({...d,id:String(d.id)}));videos=j.videos.map(v=>({...v,id:String(v.id),dealerId:String(v.dealerId),views:+v.views||0,paid:+v.paid||0,ok:truthy(v.ok)}));
+  $('st').textContent='Yangilandi: '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});render();
+ }catch(e){$('st').textContent="Ma'lumotni yuklab bo'lmadi. Internetni tekshiring yoki keyinroq urinib ko'ring."}
+}
+async function send(body){
+ busy++;$('st').textContent='Saqlanmoqda…';
+ try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pin:PIN})});const j=await r.json();
+  if(!j.ok){if(j.error==='pin'){PIN='';sessionStorage.removeItem('gw-pin');setMode();$('st').textContent="PIN-kod noto'g'ri.";}else $('st').textContent="Saqlab bo'lmadi.";busy--;return false}
+  busy--;await load();return true
+ }catch(e){busy--;$('st').textContent="Saqlab bo'lmadi: aloqa uzildi.";return false}
+}
+const vTot=v=>{const h=pay(v.views),t=v.ok?h:0;return{t,paid:v.paid,due:Math.max(0,t-v.paid)}};
+function render(){
+ if(document.activeElement!==$('min'))$('min').value=fmt(S.min);$('minv').textContent=fmt(S.min);
+ const ed=!!PIN,q=($('dsearch').value||'').toLowerCase();
+ const per=dealers.map(d=>{const vs=videos.filter(v=>v.dealerId===d.id);const a=vs.reduce((s,v)=>{const t=vTot(v);s.views+=v.views;s.vv+=v.ok?v.views:0;s.t+=t.t;s.paid+=t.paid;s.due+=t.due;return s},{views:0,vv:0,t:0,paid:0,due:0});return{d,vs,a}});
+ const T=per.reduce((s,p)=>{for(const k in p.a)s[k]+=p.a[k];s.n+=p.vs.length;return s},{views:0,vv:0,t:0,paid:0,due:0,n:0});
+ $('dsum').innerHTML=[["Dillerlar",fmt(dealers.length)],["Videolar",fmt(T.n)],["Mukofot (tasdiqlangan)",fmt(T.t)+" so'm"],["To'langan",fmt(T.paid)+" so'm"],["To'lanishi kerak",fmt(T.due)+" so'm",'warn']].map(([b,v,c])=>`<div class="stat ${c||''}"><b>${b}</b><span>${v}</span></div>`).join('');
+ const ranked=[...per].sort((a,b)=>b.a.vv-a.a.vv||b.a.views-a.a.views),rank=new Map(ranked.map((p,i)=>[p.d.id,i+1])),mx=Math.max(1,...ranked.map(p=>p.a.vv));
+ $('rating').innerHTML=ranked.length?`<table><thead><tr><th>#</th><th>Diller</th><th class="r">Tekshirilgan ko'rishlar</th><th class="hide" style="width:28%"></th><th class="r">Mukofot</th></tr></thead><tbody>${ranked.map((p,i)=>`<tr class="${i<3&&p.a.vv?'top':''}"><td><span class="pos">${i+1}</span></td><td><b>${esc(p.d.name)}</b><br><span class="status">${esc(p.d.city)} · ${p.vs.length} ta video</span></td><td class="r">${fmt(p.a.vv)}${p.a.views>p.a.vv?`<br><span class="status">+${fmt(p.a.views-p.a.vv)} tekshirilmagan</span>`:''}</td><td class="hide"><div class="bar"><i style="width:${(p.a.vv/mx*100).toFixed(1)}%"></i></div></td><td class="r rew ${p.a.t?'':'zero'}">${fmt(p.a.t)} so'm</td></tr>`).join('')}</tbody></table>`:`<div class="empty">Reyting dillerlar qo'shilgach paydo bo'ladi.</div>`;
+ const open=new Set([...document.querySelectorAll('details.dl[open]')].map(x=>x.dataset.id));
+ const list=per.filter(p=>!q||String(p.d.name).toLowerCase().includes(q)||String(p.d.city).toLowerCase().includes(q)).sort((a,b)=>rank.get(a.d.id)-rank.get(b.d.id));
+ if(!dealers.length){$('dlist').innerHTML=`<div class="empty">Hali diller yo'q.</div>`;return}
+ $('dlist').innerHTML=list.map(({d,vs,a})=>`<details class="dl" data-id="${esc(d.id)}" ${open.has(d.id)?'open':''}><summary>
+  <div class="dn"><b><span class="rk">#${rank.get(d.id)}</span>${esc(d.name)}</b><span>${esc(d.city)}${d.ig?' · '+esc(d.ig):''} · ${vs.length} ta video</span></div>
+  <div class="dv"><b>Ko'rishlar</b><span>${fmt(a.views)}</span></div><div class="dv"><b>Mukofot</b><span>${fmt(a.t)}</span></div>
+  <div class="dv"><b>To'langan</b><span>${fmt(a.paid)}</span></div><div class="dv ${a.due?'due':''}"><b>Qoldiq</b><span>${fmt(a.due)}</span></div></summary>
+  <div class="inner">${vs.length?`<table><thead><tr><th>Video</th><th class="r">Ko'rishlar</th><th>Tekshirildi</th><th class="r">Mukofot</th><th class="r">To'langan</th><th class="r">Qoldiq</th>${ed?'<th></th>':''}</tr></thead><tbody>${vs.map(v=>{const t=vTot(v),u=safeUrl(v.url);return ed?
+   `<tr data-v="${esc(v.id)}"><td><input type="text" data-k="url" value="${esc(v.url)}" placeholder="https://instagram.com/reel/…" aria-label="Havola"></td><td class="r"><input type="text" inputmode="numeric" data-k="views" value="${fmt(v.views)}" aria-label="Ko'rishlar"></td><td><input type="checkbox" data-k="ok" ${v.ok?'checked':''} aria-label="Tekshirildi"></td><td class="r rew ${t.t?'':'zero'}">${fmt(t.t)} so'm</td><td class="r"><input type="text" inputmode="numeric" data-k="paid" value="${fmt(v.paid)}" aria-label="To'langan"></td><td class="r rew">${fmt(t.due)}</td><td><button class="del" type="button" data-delv="${esc(v.id)}" aria-label="Videoni o'chirish">×</button></td></tr>`:
+   `<tr><td>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">ochish</a>`:'—'}</td><td class="r">${fmt(v.views)}</td><td>${v.ok?'Ha':"Yo'q"}</td><td class="r rew ${t.t?'':'zero'}">${fmt(t.t)} so'm</td><td class="r">${fmt(v.paid)}</td><td class="r rew">${fmt(t.due)}</td></tr>`}).join('')}</tbody></table>`:`<p class="status">Bu dillerda hali video yo'q.</p>`}
+  ${ed?`<div class="row"><button class="ghost" type="button" data-addv="${esc(d.id)}">+ Video qo'shish</button><button class="ghost danger" type="button" data-deld="${esc(d.id)}">${armed===d.id?"Rostdan o'chirilsinmi? Yana bosing":"Dillerni o'chirish"}</button></div>`:''}</div></details>`).join('');
+}
+$('pinf').addEventListener('submit',async e=>{e.preventDefault();PIN=$('pin').value.trim();if(!PIN)return;$('pin').value='';if(await send({action:'check'})){sessionStorage.setItem('gw-pin',PIN);setMode();render()}});
+$('logout').addEventListener('click',()=>{PIN='';sessionStorage.removeItem('gw-pin');setMode();render()});
+$('min').addEventListener('change',e=>send({action:'setMin',min:parse(e.target.value)}));
+$('dform').addEventListener('submit',e=>{e.preventDefault();const name=$('dname').value.trim();if(!name)return;const b={action:'addDealer',name,city:$('dcity').value.trim(),ig:$('dig').value.trim()};$('dform').reset();send(b)});
+$('dsearch').addEventListener('input',render);
+$('dlist').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr[data-v]');if(!tr)return;const k=t.dataset.k,val=k==='ok'?t.checked:k==='url'?t.value.trim():parse(t.value);send({action:'updVideo',id:tr.dataset.v,patch:{[k]:val}})});
+$('dlist').addEventListener('click',e=>{const a=e.target.closest('[data-addv]'),dv=e.target.closest('[data-delv]'),dd=e.target.closest('[data-deld]');
+ if(a)send({action:'addVideo',dealerId:a.dataset.addv});
+ else if(dv)send({action:'delVideo',id:dv.dataset.delv});
+ else if(dd){const id=dd.dataset.deld;if(armed===id){armed=null;send({action:'delDealer',id})}else{armed=id;render();setTimeout(()=>{if(armed===id){armed=null;render()}},4000)}}});
+setMode();load();setInterval(()=>{if(!busy&&!document.querySelector('td input:focus'))load()},30000);
+</script>
+</body>
+</html>
